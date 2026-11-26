@@ -1,103 +1,223 @@
 #include <iostream>
+#include <string>
 
 using namespace std;
 
+// 1 - Шариф
+// 2 - Асад
+// 3 - Саид
+// 4 - Шаха
 
-int main(){
-    
-}
+// =====================================================
+//  1 — STUDENT MANAGEMENT
+// =====================================================
 
-struct Student{
-    private:
+class Student {
+private:
     string name;
     string id;
+
+public:
     Student();
+    Student(string name, string id);
 
+    string getName();
+    string getId();
+
+    void setName(string name);
 };
 
-struct Course{
-    private:
+
+template <typename T>
+class LinkedList {
+public:
+    struct Node {
+        T data;
+        Node* next;
+
+        Node(T value) : data(value), next(nullptr) {}
+    };
+
+private:
+    Node* head;
+
+public:
+    LinkedList();
+    ~LinkedList();
+
+    void add(T value);
+    void remove(string id);
+
+    Node* getHead();
+
+    bool isEmpty();
+    int size();
+};
+
+
+// =====================================================
+// PARTICIPANT 2 — COURSE & REGISTRATION
+// =====================================================
+
+class Course {
+private:
     string name;
-    Student registeredStudents[5];   
+    string id;
+
+    static const int MAX_STUDENTS = 5;
+
+    string registeredStudentIds[MAX_STUDENTS];
+    int registeredCount;
+
+    Queue* waitingQueue;
+
+public:
+    Course();
+    Course(string name, string id);
+
+    string getName();
+    string getId();
+
+    int getRegisteredCount();
+    int getMaxStudents();
+
+    bool isFull();
+
+    bool addStudent(string studentId);
+    void removeStudent(string studentId);
+
+    void addToWaitingQueue(string studentId);
+    string getNextWaitingStudent();
 };
 
 
-class StudentManagmentSystem{
-    
-};
+// =====================================================
+// PARTICIPANT 3 — DATA STRUCTURES & UNDO
+// =====================================================
 
-// Stuctures
+// FIFO Queue
 
 class Queue {
 private:
-    int* arr;
+    string* arr;
     int capacity;
-    int currentSize = 0;
-    int frontIndex = -1;
-    int rearIndex =  -1;
+    int currentSize;
+    int frontIndex;
+    int rearIndex;
 
 public:
-    Queue(int capacity){
-        this->capacity = capacity;
-        this->arr = new int[capacity];
-    };
-    ~Queue(){
-        delete[] arr;
-    };
-    void enqueue(int value){
-    if (currentSize == capacity) {
-        cout << "Overflow";
-        return;
-    }
-    if (currentSize == 0) {
-        frontIndex = 0;
-    }
-       rearIndex++;
-       arr[rearIndex] = value;
-       currentSize++;  
-    }
-    void dequeue(){
-        if(currentSize == 0){
-             cout << "Queue is empty" << endl;
-             return;
-        }
-        if (currentSize == 1) {
-            frontIndex = -1;
-            rearIndex = -1;
-        } else {
-            frontIndex++;
-        }
-    currentSize--;
-    };
+    Queue(int capacity = 100);
+    ~Queue();
 
-    int front(){
-        return arr[frontIndex];
-    };        
-    int rear(){
-        return arr[rearIndex];
-    };
+    void enqueue(string studentId);
+    void dequeue();
 
-    bool isEmpty(){
-       return currentSize == 0;
-    };
-    bool isFull(){
-        return capacity == currentSize;
-    };
+    string front();
 
-    int size(){
-        return currentSize;
-    };
-    void clear(){
-       
-    };
+    bool isEmpty();
+    bool isFull();
+
+    int size();
+    void clear();
 };
 
-class LinkedList{
-    Node *head;
-    LinkedList() : head(nullptr){}
+
+// Stack for Undo
+
+struct RegistrationAction {
+    string studentId;
+    string courseId;
 };
 
-struct Node{
-    Course data;
-    Node *next;
+
+class Stack {
+private:
+    RegistrationAction* arr;
+    int capacity;
+    int topIndex;
+
+public:
+    Stack(int capacity = 100);
+    ~Stack();
+
+    void push(RegistrationAction action);
+    void pop();
+
+    RegistrationAction top();
+
+    bool isEmpty();
+    bool isFull();
 };
+
+
+// =====================================================
+// COMMON CLASS — STUDENT MANAGEMENT SYSTEM
+// =====================================================
+
+class StudentManagementSystem {
+
+private:
+
+    LinkedList<Student> students;
+    LinkedList<Course> courses;
+
+    Stack undoStack;
+
+
+public:
+
+    StudentManagementSystem();
+
+
+    // PARTICIPANT 1 — Student Management
+
+    void addStudent();
+    void deleteStudent(string studentId);
+
+
+    // PARTICIPANT 2 — Course & Registration
+
+    void addCourse();
+    void deleteCourse(string courseId);
+
+    void registerStudent(string studentId, string courseId);
+    void cancelRegistration(string studentId, string courseId);
+
+
+    // PARTICIPANT 3 — Undo
+
+    void undo();
+
+
+    // PARTICIPANT 4 — Search
+
+    Student* searchStudentById(string studentId);
+
+    void searchStudentsByCourse(string courseId);
+
+
+    // PARTICIPANT 4 — Sorting
+
+    void sortStudentsByName();
+    void sortStudentsById();
+
+
+    // PARTICIPANT 4 — Interface
+
+    void displayMenu();
+
+};
+
+
+// =====================================================
+// MAIN
+// =====================================================
+
+int main() {
+
+    StudentManagementSystem system;
+
+    system.displayMenu();
+
+    return 0;
+}
