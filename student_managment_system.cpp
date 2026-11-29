@@ -96,11 +96,33 @@ Queue::Queue(int capacity){
     this->frontIndex = 0;
     this->rearIndex = -1;
     this->arr = new string[capacity];
+
+    
     
 }
 Queue::~Queue(){
     //Free the memory of the array
     delete[] this->arr;
+}
+
+//methods for enqueue, dequeue, front, isEmpty, isFull, size, and clear
+bool Queue::isEmpty(){
+    return currentSize == 0; // Check if the queue is empty
+}
+bool Queue::isFull(){
+    return currentSize == capacity; // Check if the queue is full
+}
+int Queue::size(){
+    return currentSize; // Return the current size of the queue
+}
+void Queue::enqueue(string studentId){ // Add a student ID to the queue O(1) 
+    if(isFull()){ // Check if the queue is full
+        cout << "Queue is full. Cannot enqueue." << endl; 
+        return;
+    }
+    rearIndex = (rearIndex + 1)%capacity; // Move the rear index to the next position in a circular manner
+    arr[rearIndex] = studentId; // Store the student ID at the rear index
+    currentSize++; // Increment the current size of the queue
 }
 
 // Stack for Undo
