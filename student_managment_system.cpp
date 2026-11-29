@@ -85,6 +85,23 @@ public:
     void clear();
 };
 
+Queue::Queue(int capacity){
+    // Create an empty queue with the given capacity
+    if(capacity <= 0){
+        cout << "Invalid capacity, using 100." << endl;
+        capacity = 100;
+    }
+    this->capacity = capacity;
+    this->currentSize = 0;
+    this->frontIndex = 0;
+    this->rearIndex = -1;
+    this->arr = new string[capacity];
+    
+}
+Queue::~Queue(){
+    //Free the memory of the array
+    delete[] this->arr;
+}
 
 // Stack for Undo
 
