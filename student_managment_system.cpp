@@ -14,46 +14,43 @@ using namespace std;
 
 class Student {
 private:
-    string name;
-    string id;
+  string name;
+  string id;
 
 public:
-    Student();
-    Student(string name, string id);
+  Student();
+  Student(string name, string id);
 
-    string getName();
-    string getId();
+  string getName();
+  string getId();
 
-    void setName(string name);
+  void setName(string name);
 };
 
-
-template <typename T>
-class LinkedList {
+template <typename T> class LinkedList {
 public:
-    struct Node {
-        T data;
-        Node* next;
+  struct Node {
+    T data;
+    Node *next;
 
-        Node(T value) : data(value), next(nullptr) {}
-    };
+    Node(T value) : data(value), next(nullptr) {}
+  };
 
 private:
-    Node* head;
+  Node *head;
 
 public:
-    LinkedList();
-    ~LinkedList();
+  LinkedList();
+  ~LinkedList();
 
-    void add(T value);
-    void remove(string id);
+  void add(T value);
+  void remove(string id);
 
-    Node* getHead();
+  Node *getHead();
 
-    bool isEmpty();
-    int size();
+  bool isEmpty();
+  int size();
 };
-
 
 // =====================================================
 // PARTICIPANT 3 — DATA STRUCTURES & UNDO
@@ -63,160 +60,159 @@ public:
 
 class Queue {
 private:
-    string* arr;
-    int capacity;
-    int currentSize;
-    int frontIndex;
-    int rearIndex;
+  string *arr;
+  int capacity;
+  int currentSize;
+  int frontIndex;
+  int rearIndex;
 
 public:
-    Queue(int capacity = 100);
-    ~Queue();
+  Queue(int capacity = 100);
+  ~Queue();
 
-    void enqueue(string studentId);
-    void dequeue();
+  void enqueue(string studentId);
+  void dequeue();
 
-    string front();
+  string front();
 
-    bool isEmpty();
-    bool isFull();
+  bool isEmpty();
+  bool isFull();
 
-    int size();
-    void clear();
+  int size();
+  void clear();
 };
 
-Queue::Queue(int capacity){
-    // Create an empty queue with the given capacity
-    if(capacity <= 0){
-        cout << "Invalid capacity, using 100." << endl;
-        capacity = 100;
-    }
-    this->capacity = capacity;
-    this->currentSize = 0;
-    this->frontIndex = 0;
-    this->rearIndex = -1;
-    this->arr = new string[capacity];
-
-    
-    
+Queue::Queue(int capacity) {
+  // Create an empty queue with the given capacity
+  if (capacity <= 0) {
+    cout << "Invalid capacity, using 100." << endl;
+    capacity = 100;
+  }
+  this->capacity = capacity;
+  this->currentSize = 0;
+  this->frontIndex = 0;
+  this->rearIndex = -1;
+  this->arr = new string[capacity];
 }
-Queue::~Queue(){
-    //Free the memory of the array
-    delete[] this->arr;
+Queue::~Queue() {
+  // Free the memory of the array
+  delete[] this->arr;
 }
 
-//methods for enqueue, dequeue, front, isEmpty, isFull, size, and clear
-bool Queue::isEmpty(){
-    return currentSize == 0; // Check if the queue is empty
+// methods for enqueue, dequeue, front, isEmpty, isFull, size, and clear
+bool Queue::isEmpty() {
+  return currentSize == 0; // Check if the queue is empty
 }
-bool Queue::isFull(){
-    return currentSize == capacity; // Check if the queue is full
+bool Queue::isFull() {
+  return currentSize == capacity; // Check if the queue is full
 }
-int Queue::size(){
-    return currentSize; // Return the current size of the queue
+int Queue::size() {
+  return currentSize; // Return the current size of the queue
 }
-void Queue::enqueue(string studentId){ // Add a student ID to the queue O(1) 
-    if(isFull()){ // Check if the queue is full
-        cout << "Queue is full. Cannot enqueue." << endl; 
-        return;
-    }
-    rearIndex = (rearIndex + 1)%capacity; // Move the rear index to the next position in a circular manner
-    arr[rearIndex] = studentId; // Store the student ID at the rear index
-    currentSize++; // Increment the current size of the queue
+void Queue::enqueue(string studentId) { // Add a student ID to the queue O(1)
+  if (isFull()) {                       // Check if the queue is full
+    cout << "Queue is full. Cannot enqueue." << endl;
+    return;
+  }
+  rearIndex =
+      (rearIndex + 1) %
+      capacity; // Move the rear index to the next position in a circular manner
+  arr[rearIndex] = studentId; // Store the student ID at the rear index
+  currentSize++;              // Increment the current size of the queue
 }
-void Queue::dequeue(){ // Remove a student ID from the queue O(1)
-    if(isEmpty()){ // Check if the queue is empty
-        cout << "Queue is empty. Cannot dequeue." << endl; 
-        return;
-    }
-    frontIndex = (frontIndex+1)%capacity; // Move the front index to the next position in a circular manner
-    currentSize--; // Decrement the current size of the queue
+void Queue::dequeue() { // Remove a student ID from the queue O(1)
+  if (isEmpty()) {      // Check if the queue is empty
+    cout << "Queue is empty. Cannot dequeue." << endl;
+    return;
+  }
+  frontIndex = (frontIndex + 1) % capacity; // Move the front index to the next
+                                            // position in a circular manner
+  currentSize--; // Decrement the current size of the queue
+}
+string Queue::front() { // Get the student ID at the front of the queue O(1)
+  if (isEmpty()) {
+    return ""; // Return an error value
 
+  } else {
+    return arr[frontIndex]; // Return the student ID at the front index
+  }
 }
-string Queue::front(){// Get the student ID at the front of the queue O(1)
-    if(isEmpty()){
-        return ""; // Return an error value
-
-    }else{
-        return arr[frontIndex]; // Return the student ID at the front index
-    }
+void Queue::clear() {
+  // clear the queue by resetting the indices and size
+  frontIndex = 0;
+  rearIndex = -1;
+  currentSize = 0;
 }
-void Queue::clear(){
-    // clear the queue by resetting the indices and size
-    frontIndex = 0;
-    rearIndex = -1;
-    currentSize = 0;
-}
-
 
 // Stack for Undo
 
 struct RegistrationAction {
-    string studentId;
-    string courseId;
+  string studentId;
+  string courseId;
 };
-
 
 class Stack {
 private:
-    RegistrationAction* arr;
-    int capacity;
-    int topIndex;
+  RegistrationAction *arr;
+  int capacity;
+  int topIndex;
 
 public:
-    Stack(int capacity = 100);
-    ~Stack();
+  Stack(int capacity = 100);
+  ~Stack();
 
-    void push(RegistrationAction action);
-    void pop();
+  void push(RegistrationAction action);
+  void pop();
 
-    RegistrationAction top();
+  RegistrationAction top();
 
-    bool isEmpty();
-    bool isFull();
+  bool isEmpty();
+  bool isFull();
 };
 
-Stack::Stack(int capacity){
-    // Create an empty stack with the given capacity
-    if(capacity <= 0 ){
-        cout<<"Invalid capacity, using 100."<<endl;
-        capacity = 100;
-    }
-    this->capacity = capacity;
-    this->topIndex = -1;
-    this->arr = new RegistrationAction[capacity];
-
+Stack::Stack(int capacity) {
+  // Create an empty stack with the given capacity
+  if (capacity <= 0) {
+    cout << "Invalid capacity, using 100." << endl;
+    capacity = 100;
+  }
+  this->capacity = capacity;
+  this->topIndex = -1;
+  this->arr = new RegistrationAction[capacity];
 }
-Stack::~Stack(){
-    // free the memmory of the array
-    delete[] this->arr;
+Stack::~Stack() {
+  // free the memmory of the array
+  delete[] this->arr;
 }
-bool Stack::isEmpty(){
-    return topIndex == -1; // Check if the stack is empty
+bool Stack::isEmpty() {
+  return topIndex == -1; // Check if the stack is empty
 }
-bool Stack::isFull(){
-    return topIndex == capacity - 1; // Check if the stack is full
+bool Stack::isFull() {
+  return topIndex == capacity - 1; // Check if the stack is full
 }
-void Stack::push(RegistrationAction action){ // Add a registration action to the stack O(1)
-    if(isFull()){ // Check if the stack is full
-        cout << "Stack is full. Cannot push." << endl;
-        return;
-    }
-    arr[++topIndex] = action; // Increment the top index and store the action at the top index
+void Stack::push(
+    RegistrationAction action) { // Add a registration action to the stack O(1)
+  if (isFull()) {                // Check if the stack is full
+    cout << "Stack is full. Cannot push." << endl;
+    return;
+  }
+  arr[++topIndex] =
+      action; // Increment the top index and store the action at the top index
 }
-void Stack::pop(){ // Remove a registration action from the stack O(1)
-    if(isEmpty()){ // Check if the stack is empty
-        cout << "Stack is empty. Cannot pop." << endl;
-        return;
-    }
-    topIndex--; // Decrement the top index
+void Stack::pop() { // Remove a registration action from the stack O(1)
+  if (isEmpty()) {  // Check if the stack is empty
+    cout << "Stack is empty. Cannot pop." << endl;
+    return;
+  }
+  topIndex--; // Decrement the top index
 }
-RegistrationAction Stack::top(){ // Get the registration action at the top of the stack O(1)
-    if(isEmpty()){ // Check if the stack is empty
-        cout << "Stack is empty. Cannot get top." << endl;
-        return RegistrationAction(); // Return an error value
-    }
-    return arr[topIndex]; // Return the action at the top index
+RegistrationAction
+Stack::top() {     // Get the registration action at the top of the stack O(1)
+  if (isEmpty()) { // Check if the stack is empty
+    cout << "Stack is empty. Cannot get top." << endl;
+    return RegistrationAction(); // Return an error value
+  }
+  return arr[topIndex]; // Return the action at the top index
 }
 // =====================================================
 // PARTICIPANT 2 — COURSE & REGISTRATION
@@ -224,37 +220,49 @@ RegistrationAction Stack::top(){ // Get the registration action at the top of th
 
 class Course {
 private:
-    string name;
-    string id;
+  string name;
+  string id;
 
-    static const int MAX_STUDENTS = 5;
+  static const int MAX_STUDENTS = 5;
 
-    string registeredStudentIds[MAX_STUDENTS];
-    int registeredCount;
+  string registeredStudentIds[MAX_STUDENTS];
+  int registeredCount;
 
-    Queue* waitingQueue;
+  Queue *waitingQueue = nullptr;
 
 public:
-    Course();
-    Course(string name, string id);
+  Course();
+  Course(string name, string id);
 
-    string getName();
-    string getId();
+  string getName();
+  string getId();
 
-    int getRegisteredCount();
-    int getMaxStudents();
+  int getRegisteredCount();
+  int getMaxStudents();
 
-    bool isFull();
+  bool isFull();
 
-    bool addStudent(string studentId);
-    void removeStudent(string studentId);
+  bool addStudent(string studentId);
+  void removeStudent(string studentId);
 
-    void addToWaitingQueue(string studentId);
-    string getNextWaitingStudent();
+  void addToWaitingQueue(string studentId);
+  string getNextWaitingStudent();
 };
-
-
-
+void Course::addToWaitingQueue(string studentId) {// Add a student ID to the waiting queue
+  if (waitingQueue == nullptr) {// If the waiting queue is not initialized, create a new queue
+    waitingQueue = new Queue();// Create a new queue for the waiting list
+  }
+  waitingQueue->enqueue(studentId);// Add the student ID to the waiting queue
+}
+string Course::getNextWaitingStudent() {// Get the next student ID from the waiting queue
+  if (waitingQueue == nullptr || waitingQueue->isEmpty()) {// If the waiting queue is not initialized or empty, return an empty string
+    return "";
+  } else {
+    string waitingStudentId = waitingQueue->front();// Get the student ID at the front of the waiting queue
+    waitingQueue->dequeue();// Remove the student ID from the waiting queue
+    return waitingStudentId;// Return the student ID
+  }
+}
 
 // =====================================================
 // COMMON CLASS — STUDENT MANAGEMENT SYSTEM
@@ -263,57 +271,46 @@ public:
 class StudentManagementSystem {
 
 private:
+  LinkedList<Student> students;
+  LinkedList<Course> courses;
 
-    LinkedList<Student> students;
-    LinkedList<Course> courses;
-
-    Stack undoStack;
-
+  Stack undoStack;
 
 public:
+  StudentManagementSystem();
 
-    StudentManagementSystem();
+  // PARTICIPANT 1 — Student Management
 
+  void addStudent();
+  void deleteStudent(string studentId);
 
-    // PARTICIPANT 1 — Student Management
+  // PARTICIPANT 2 — Course & Registration
 
-    void addStudent();
-    void deleteStudent(string studentId);
+  void addCourse();
+  void deleteCourse(string courseId);
 
+  void registerStudent(string studentId, string courseId);
+  void cancelRegistration(string studentId, string courseId);
 
-    // PARTICIPANT 2 — Course & Registration
+  // PARTICIPANT 3 — Undo
 
-    void addCourse();
-    void deleteCourse(string courseId);
+  void undo();
 
-    void registerStudent(string studentId, string courseId);
-    void cancelRegistration(string studentId, string courseId);
+  // PARTICIPANT 4 — Search
 
+  Student *searchStudentById(string studentId);
 
-    // PARTICIPANT 3 — Undo
+  void searchStudentsByCourse(string courseId);
 
-    void undo();
+  // PARTICIPANT 4 — Sorting
 
+  void sortStudentsByName();
+  void sortStudentsById();
 
-    // PARTICIPANT 4 — Search
+  // PARTICIPANT 4 — Interface
 
-    Student* searchStudentById(string studentId);
-
-    void searchStudentsByCourse(string courseId);
-
-
-    // PARTICIPANT 4 — Sorting
-
-    void sortStudentsByName();
-    void sortStudentsById();
-
-
-    // PARTICIPANT 4 — Interface
-
-    void displayMenu();
-
+  void displayMenu();
 };
-
 
 // =====================================================
 // MAIN
@@ -321,9 +318,9 @@ public:
 
 int main() {
 
-    StudentManagementSystem system;
+  StudentManagementSystem system;
 
-    system.displayMenu();
+  system.displayMenu();
 
-    return 0;
+  return 0;
 }
