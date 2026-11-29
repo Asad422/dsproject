@@ -176,6 +176,48 @@ public:
     bool isFull();
 };
 
+Stack::Stack(int capacity){
+    // Create an empty stack with the given capacity
+    if(capacity <= 0 ){
+        cout<<"Invalid capacity, using 100."<<endl;
+        capacity = 100;
+    }
+    this->capacity = capacity;
+    this->topIndex = -1;
+    this->arr = new RegistrationAction[capacity];
+
+}
+Stack::~Stack(){
+    // free the memmory of the array
+    delete[] this->arr;
+}
+bool Stack::isEmpty(){
+    return topIndex == -1; // Check if the stack is empty
+}
+bool Stack::isFull(){
+    return topIndex == capacity - 1; // Check if the stack is full
+}
+void Stack::push(RegistrationAction action){ // Add a registration action to the stack O(1)
+    if(isFull()){ // Check if the stack is full
+        cout << "Stack is full. Cannot push." << endl;
+        return;
+    }
+    arr[++topIndex] = action; // Increment the top index and store the action at the top index
+}
+void Stack::pop(){ // Remove a registration action from the stack O(1)
+    if(isEmpty()){ // Check if the stack is empty
+        cout << "Stack is empty. Cannot pop." << endl;
+        return;
+    }
+    topIndex--; // Decrement the top index
+}
+RegistrationAction Stack::top(){ // Get the registration action at the top of the stack O(1)
+    if(isEmpty()){ // Check if the stack is empty
+        cout << "Stack is empty. Cannot get top." << endl;
+        return RegistrationAction(); // Return an error value
+    }
+    return arr[topIndex]; // Return the action at the top index
+}
 // =====================================================
 // PARTICIPANT 2 — COURSE & REGISTRATION
 // =====================================================
