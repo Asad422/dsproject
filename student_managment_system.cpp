@@ -248,19 +248,26 @@ public:
   void addToWaitingQueue(string studentId);
   string getNextWaitingStudent();
 };
-void Course::addToWaitingQueue(string studentId) {// Add a student ID to the waiting queue
-  if (waitingQueue == nullptr) {// If the waiting queue is not initialized, create a new queue
-    waitingQueue = new Queue();// Create a new queue for the waiting list
+void Course::addToWaitingQueue(
+    string studentId) { // Add a student ID to the waiting queue
+  if (waitingQueue ==
+      nullptr) { // If the waiting queue is not initialized, create a new queue
+    waitingQueue = new Queue(); // Create a new queue for the waiting list
   }
-  waitingQueue->enqueue(studentId);// Add the student ID to the waiting queue
+  waitingQueue->enqueue(studentId); // Add the student ID to the waiting queue
 }
-string Course::getNextWaitingStudent() {// Get the next student ID from the waiting queue
-  if (waitingQueue == nullptr || waitingQueue->isEmpty()) {// If the waiting queue is not initialized or empty, return an empty string
+string Course::getNextWaitingStudent() { // Get the next student ID from the
+                                         // waiting queue
+  if (waitingQueue == nullptr ||
+      waitingQueue->isEmpty()) { // If the waiting queue is not initialized or
+                                 // empty, return an empty string
     return "";
   } else {
-    string waitingStudentId = waitingQueue->front();// Get the student ID at the front of the waiting queue
-    waitingQueue->dequeue();// Remove the student ID from the waiting queue
-    return waitingStudentId;// Return the student ID
+    string waitingStudentId =
+        waitingQueue
+            ->front(); // Get the student ID at the front of the waiting queue
+    waitingQueue->dequeue(); // Remove the student ID from the waiting queue
+    return waitingStudentId; // Return the student ID
   }
 }
 
@@ -273,10 +280,10 @@ class StudentManagementSystem {
 private:
   LinkedList<Student> students;
   LinkedList<Course> courses;
-  
 
   Stack undoStack;
-  Course *findCourseById(string courseId);// Find a course by its ID in the courses linked list
+  Course *findCourseById(
+      string courseId); // Find a course by its ID in the courses linked list
 
 public:
   StudentManagementSystem();
@@ -313,41 +320,74 @@ public:
 
   void displayMenu();
 };
-Course *StudentManagementSystem::findCourseById(string courseId){// Find a course by its ID in the courses linked list
-    LinkedList<Course>::Node *current = courses.getHead();// Get the head of the courses linked list
-    while(current != nullptr){// While the current node is not null the complexity is O(1) best case O(n) worst case
-        if(current->data.getId() == courseId){// If the current course ID matches the given course ID
-            return &(current->data);// Return a pointer to the current course
-        }
-        current = current->next;// Move to the next node in the linked list
-
+Course *StudentManagementSystem::findCourseById(
+    string courseId) { // Find a course by its ID in the courses linked list
+  LinkedList<Course>::Node *current =
+      courses.getHead();       // Get the head of the courses linked list
+  while (current != nullptr) { // While the current node is not null the
+                               // complexity is O(1) best case O(n) worst case
+    if (current->data.getId() ==
+        courseId) { // If the current course ID matches the given course ID
+      return &(current->data); // Return a pointer to the current course
     }
-    return nullptr;// If no course is found, return nullptr
-
-}
-void StudentManagementSystem::cancelRegistration(string studentId, string courseId){
-    Course *course = findCourseById(courseId);
-    if(course == nullptr){// Check if the course exists
-        cout << "Course not found." << endl;
-        return;
-    }
-    int count = course->getRegisteredCount();
-    course->removeStudent(studentId);// Remove the student from the course
-    if(count == course->getRegisteredCount()){// If the student was not registered, return
-        cout << "Student was not registered in this course." << endl;
-        return;
-    }
-    undoStack.push({studentId, courseId});// Push the registration action onto the undo stack
-    cout << "Registration cancelled successfully." << endl;
-
-    string nextStudent = course->getNextWaitingStudent();// Get the next student from the waiting queue
-    if(!nextStudent.empty()){
-        course->addStudent(nextStudent);// Register the next student from the waiting queue
-        cout << "Student " << nextStudent << " has been registered from the waiting list." << endl; 
-    }
-
+    current = current->next; // Move to the next node in the linked list
   }
+  return nullptr; // If no course is found, return nullptr
+}
+void StudentManagementSystem::cancelRegistration(string studentId,
+                                                 string courseId) {
+  Course *course = findCourseById(courseId);
+  if (course == nullptr) { // Check if the course exists
+    cout << "Course not found." << endl;
+    return;
+  }
+  int count = course->getRegisteredCount();
+  course->removeStudent(studentId); // Remove the student from the course
+  if (count ==
+      course
+          ->getRegisteredCount()) { // If the student was not registered, return
+    cout << "Student was not registered in this course." << endl;
+    return;
+  }
+  undoStack.push(
+      {studentId,
+       courseId}); // Push the registration action onto the undo stack
+  cout << "Registration cancelled successfully." << endl;
 
+  string nextStudent =
+      course->getNextWaitingStudent(); // Get the next student from the waiting
+                                       // queue
+  if (!nextStudent.empty()) {
+    course->addStudent(
+        nextStudent); // Register the next student from the waiting queue
+    cout << "Student " << nextStudent
+         << " has been registered from the waiting list." << endl;
+  }
+}
+// Undo the last registration cancellation: put the student back into the course.
+// Stack (LIFO) gives the most recent cancellation first. O(n) because of the course search.
+void StudentManagementSystem::undo() {
+
+  if (undoStack.isEmpty()) { // Check if the undo stack is empty
+    cout << "Nothing to undo." << endl;
+    return;
+  }
+  RegistrationAction last = undoStack.top(); // Most recent cancellation
+  undoStack.pop();                           // Remove it from the stack
+  Course *course = findCourseById(last.courseId); // Find the course of that cancellation
+  if (course == nullptr) { // Course was deleted after the cancellation
+    cout << "Course not found. Undo not possible." << endl;
+    return;
+  }
+  if (course->isFull()) { // Seat was already given to a student from the waiting list
+    cout << "Course is full. Undo not possible." << endl;
+    return;
+  } else {
+    course->addStudent(last.studentId); // Register the student back
+    cout << "Undo successful. Student " << last.studentId
+         << " re-registered in course " << last.courseId << "." << endl;
+  }
+}
 
 // =====================================================
 // MAIN
