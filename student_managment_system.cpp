@@ -56,42 +56,6 @@ public:
 
 
 // =====================================================
-// PARTICIPANT 2 — COURSE & REGISTRATION
-// =====================================================
-
-class Course {
-private:
-    string name;
-    string id;
-
-    static const int MAX_STUDENTS = 5;
-
-    string registeredStudentIds[MAX_STUDENTS];
-    int registeredCount;
-
-    Queue* waitingQueue;
-
-public:
-    Course();
-    Course(string name, string id);
-
-    string getName();
-    string getId();
-
-    int getRegisteredCount();
-    int getMaxStudents();
-
-    bool isFull();
-
-    bool addStudent(string studentId);
-    void removeStudent(string studentId);
-
-    void addToWaitingQueue(string studentId);
-    string getNextWaitingStudent();
-};
-
-
-// =====================================================
 // PARTICIPANT 3 — DATA STRUCTURES & UNDO
 // =====================================================
 
@@ -148,6 +112,43 @@ public:
     bool isEmpty();
     bool isFull();
 };
+
+// =====================================================
+// PARTICIPANT 2 — COURSE & REGISTRATION
+// =====================================================
+
+class Course {
+private:
+    string name;
+    string id;
+
+    static const int MAX_STUDENTS = 5;
+
+    string registeredStudentIds[MAX_STUDENTS];
+    int registeredCount;
+
+    Queue* waitingQueue;
+
+public:
+    Course();
+    Course(string name, string id);
+
+    string getName();
+    string getId();
+
+    int getRegisteredCount();
+    int getMaxStudents();
+
+    bool isFull();
+
+    bool addStudent(string studentId);
+    void removeStudent(string studentId);
+
+    void addToWaitingQueue(string studentId);
+    string getNextWaitingStudent();
+};
+
+
 
 
 // =====================================================
