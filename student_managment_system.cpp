@@ -325,7 +325,28 @@ Course *StudentManagementSystem::findCourseById(string courseId){// Find a cours
     return nullptr;// If no course is found, return nullptr
 
 }
+void StudentManagementSystem::cancelRegistration(string studentId, string courseId){
+    Course *course = findCourseById(courseId);
+    if(course == nullptr){// Check if the course exists
+        cout << "Course not found." << endl;
+        return;
+    }
+    int count = course->getRegisteredCount();
+    course->removeStudent(studentId);// Remove the student from the course
+    if(count == course->getRegisteredCount()){// If the student was not registered, return
+        cout << "Student was not registered in this course." << endl;
+        return;
+    }
+    undoStack.push({studentId, courseId});// Push the registration action onto the undo stack
+    cout << "Registration cancelled successfully." << endl;
 
+    string nextStudent = course->getNextWaitingStudent();// Get the next student from the waiting queue
+    if(!nextStudent.empty()){
+        course->addStudent(nextStudent);// Register the next student from the waiting queue
+        cout << "Student " << nextStudent << " has been registered from the waiting list." << endl; 
+    }
+
+  }
 
 
 // =====================================================
