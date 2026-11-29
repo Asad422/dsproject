@@ -124,6 +124,30 @@ void Queue::enqueue(string studentId){ // Add a student ID to the queue O(1)
     arr[rearIndex] = studentId; // Store the student ID at the rear index
     currentSize++; // Increment the current size of the queue
 }
+void Queue::dequeue(){ // Remove a student ID from the queue O(1)
+    if(isEmpty()){ // Check if the queue is empty
+        cout << "Queue is empty. Cannot dequeue." << endl; 
+        return;
+    }
+    frontIndex = (frontIndex+1)%capacity; // Move the front index to the next position in a circular manner
+    currentSize--; // Decrement the current size of the queue
+
+}
+string Queue::front(){// Get the student ID at the front of the queue O(1)
+    if(isEmpty()){
+        return ""; // Return an error value
+
+    }else{
+        return arr[frontIndex]; // Return the student ID at the front index
+    }
+}
+void Queue::clear(){
+    // clear the queue by resetting the indices and size
+    frontIndex = 0;
+    rearIndex = -1;
+    currentSize = 0;
+}
+
 
 // Stack for Undo
 
