@@ -273,8 +273,10 @@ class StudentManagementSystem {
 private:
   LinkedList<Student> students;
   LinkedList<Course> courses;
+  
 
   Stack undoStack;
+  Course *findCourseById(string courseId);// Find a course by its ID in the courses linked list
 
 public:
   StudentManagementSystem();
@@ -311,6 +313,20 @@ public:
 
   void displayMenu();
 };
+Course *StudentManagementSystem::findCourseById(string courseId){// Find a course by its ID in the courses linked list
+    LinkedList<Course>::Node *current = courses.getHead();// Get the head of the courses linked list
+    while(current != nullptr){// While the current node is not null the complexity is O(1) best case O(n) worst case
+        if(current->data.getId() == courseId){// If the current course ID matches the given course ID
+            return &(current->data);// Return a pointer to the current course
+        }
+        current = current->next;// Move to the next node in the linked list
+
+    }
+    return nullptr;// If no course is found, return nullptr
+
+}
+
+
 
 // =====================================================
 // MAIN
