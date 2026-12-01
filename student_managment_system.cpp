@@ -1,6 +1,5 @@
 #include <iostream>
 #include <string>
-
 using namespace std;
 
 // 1 - Шариф
@@ -232,18 +231,75 @@ private:
 
 public:
   Course();
-  Course(string name, string id);
+  Course(string name, string id){
+    this->registeredCount = 0;
+    this->name = name;
+    this->id = id;
+  };
 
-  string getName();
-  string getId();
+  string getName(){
+    return this->name;
+  };
+  string getId(){
+    return this->id;
+  };
 
-  int getRegisteredCount();
-  int getMaxStudents();
+  int getRegisteredCount(){
+    return registeredCount;
+  };
+  int getMaxStudents(){
+    return MAX_STUDENTS;
+  };
 
-  bool isFull();
+  bool isFull(){
+    if (registeredCount >= MAX_STUDENTS){
+        return true;
+    }else{
+        return false;
+    }
+  };
 
-  bool addStudent(string studentId);
-  void removeStudent(string studentId);
+  void addStudent(string studentId){
+    if(isFull()){
+        addToWaitingQueue(studentId);
+    }
+    else{
+        registeredStudentIds[registeredCount] = studentId;
+        registeredCount++;
+    }
+  };
+  void removeStudent(string studentId){
+    int index = -1;
+    for (int i = 0; i < registeredCount; i++) {
+        if (registeredStudentIds[i] == studentId) {
+            index = i;
+            break;
+        }
+    }
+    if (index == -1) {
+        return;
+    }
+
+    // Shift elements to the left
+
+    for (int i = index; i < registeredCount - 1; i++) {
+        registeredStudentIds[i] = registeredStudentIds[i + 1];
+    }
+
+    registeredCount--;
+
+    // Register next student from waiting queue
+
+    string nextStudent = getNextWaitingStudent();
+
+    if (nextStudent != "") {
+
+        registeredStudentIds[registeredCount] = nextStudent;
+
+        registeredCount++;
+
+    }
+  };
 
   void addToWaitingQueue(string studentId);
   string getNextWaitingStudent();
@@ -295,10 +351,103 @@ public:
 
   // PARTICIPANT 2 — Course & Registration
 
-  void addCourse();
-  void deleteCourse(string courseId);
+  void addCourse(){
+     string courseId;
+     string courseName;
+     cout << "Enter course ID" << endl;
+     cin >> courseId;
 
-  void registerStudent(string studentId, string courseId);
+     // Check if course already exists
+
+    if (findCourseById(courseId) != nullptr) {
+
+        cout << "Course already exists!" << endl;
+
+        return;
+
+    }
+
+    cout << "Enter course name: ";
+
+    cin.ignore();
+
+    getline(cin, courseName);
+
+    Course newCourse(courseName, courseId);
+
+    courses.add(newCourse);
+
+    cout << "Course added successfully!" << endl;
+
+     
+  };
+
+  void cancelRegistration(string studentId, string courseId) {
+
+    Course* course = findCourseById(courseId);
+
+    if (course == nullptr) {
+
+        cout << "Course not found!" << endl;
+
+        return;
+
+    }
+
+    course->removeStudent(studentId);
+
+    cout << "Registration cancelled successfully!" << endl;
+
+}
+
+
+  void deleteCourse(string courseId) {
+
+    Course* course = findCourseById(courseId);
+
+    if (course == nullptr) {
+
+        cout << "Course not found!" << endl;
+
+        return;
+
+    }
+
+    courses.remove(courseId);
+
+    cout << "Course deleted successfully!" << endl;
+
+};
+
+  void registerStudent(string studentId, string courseId) {
+
+    Course* course = findCourseById(courseId);
+
+    if (course == nullptr) {
+
+        cout << "Course not found!" << endl;
+
+        return;
+
+    }
+
+    // Check if student exists
+
+    Student* student = searchStudentById(studentId);
+
+    if (student == nullptr) {
+
+        cout << "Student not found!" << endl;
+
+        return;
+
+    }
+
+    course->addStudent(studentId);
+
+    cout << "Student registered successfully!" << endl;
+
+}
   void cancelRegistration(string studentId, string courseId);
 
   // PARTICIPANT 3 — Undo
