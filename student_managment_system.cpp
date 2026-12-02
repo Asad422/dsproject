@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <limits>
 using namespace std;
 
 // 1 - Шариф
@@ -515,9 +516,200 @@ void StudentManagementSystem::undo() {
   }
 }
 
+// Is the student in this course's registered list? Linear search, O(n).
+bool Course::isStudentRegistered(string studentId) {
+  for (int i = 0; i < registeredCount; i++) {
+    if (registeredStudentIds[i] == studentId) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// =====================================================
+// PARTICIPANT 4 — SEARCH
+// =====================================================
+
+Student* StudentManagementSystem::searchStudentById(string studentId) {
+    auto* current = students.getHead();
+    while (current != nullptr) {
+        if (current->data.getId() == studentId)
+            return &(current->data);
+        current = current->next;
+    }
+    return nullptr;
+}
+
+void StudentManagementSystem::searchStudentsByCourse(string courseId) {
+    auto* courseNode = courses.getHead();
+    while (courseNode != nullptr && courseNode->data.getId() != courseId)
+        courseNode = courseNode->next;
+
+    if (courseNode == nullptr) {
+        cout << "Course not found.\n";
+        return;
+    }
+
+    cout << "\nStudents registered in " << courseNode->data.getName() << ":\n";
+    bool found = false;
+    auto* studentNode = students.getHead();
+    while (studentNode != nullptr) {
+        if (courseNode->data.isStudentRegistered(studentNode->data.getId())) {
+            cout << "Name: " << studentNode->data.getName()
+                 << " | ID: " << studentNode->data.getId() << '\n';
+            found = true;
+        }
+        studentNode = studentNode->next;
+    }
+    if (!found) cout << "No students are registered in this course.\n";
+}
+
+// =====================================================
+// PARTICIPANT 4 — SORTING
+// =====================================================
+
+void StudentManagementSystem::sortStudentsByName() {
+    if (students.size() < 2) {
+        cout << "There are not enough students to sort.\n";
+        return;
+    }
+
+    for (int i = 0; i < students.size() - 1; i++) {
+        auto* current = students.getHead();
+        while (current != nullptr && current->next != nullptr) {
+            if (current->data.getName() > current->next->data.getName()) {
+                Student temp = current->data;
+                current->data = current->next->data;
+                current->next->data = temp;
+            }
+            current = current->next;
+        }
+    }
+    cout << "Students sorted by name.\n";
+}
+
+void StudentManagementSystem::sortStudentsById() {
+    if (students.size() < 2) {
+        cout << "There are not enough students to sort.\n";
+        return;
+    }
+
+    for (int i = 0; i < students.size() - 1; i++) {
+        auto* current = students.getHead();
+        while (current != nullptr && current->next != nullptr) {
+            if (current->data.getId() > current->next->data.getId()) {
+                Student temp = current->data;
+                current->data = current->next->data;
+                current->next->data = temp;
+            }
+            current = current->next;
+        }
+    }
+    cout << "Students sorted by ID.\n";
+}
+
+// =====================================================
+// PARTICIPANT 4 — MENU
+// =====================================================
+
+void StudentManagementSystem::displayMenu() {
+    int choice = -1;
+
+    do {
+        cout << "\n STUDENT MANAGEMENT SYSTEM \n";
+        cout << "1. Add student\n";
+        cout << "2. Delete student\n";
+        cout << "3. Add course\n";
+        cout << "4. Delete course\n";
+        cout << "5. Register student in course\n";
+        cout << "6. Cancel registration\n";
+        cout << "7. Search student by ID\n";
+        cout << "8. Show students by course\n";
+        cout << "9. Sort students by name\n";
+        cout << "10. Sort students by ID\n";
+        cout << "11. Undo last cancellation\n";
+        cout << "0. Exit\n";
+        cout << "Choose an option: ";
+
+        if (!(cin >> choice)) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Please enter a valid number.\n";
+            choice = -1; // failed read sets choice to 0, which would exit
+            continue;
+        }
+
+        string studentId, courseId;
+        switch (choice) {
+        case 1:
+            addStudent();
+            break;
+        case 2:
+            cout << "Enter student ID: ";
+            cin >> studentId;
+            deleteStudent(studentId);
+            break;
+        case 3:
+            addCourse();
+            break;
+        case 4:
+            cout << "Enter course ID: ";
+            cin >> courseId;
+            deleteCourse(courseId);
+            break;
+        case 5:
+            cout << "Enter student ID: ";
+            cin >> studentId;
+            cout << "Enter course ID: ";
+            cin >> courseId;
+            registerStudent(studentId, courseId);
+            break;
+        case 6:
+            cout << "Enter student ID: ";
+            cin >> studentId;
+            cout << "Enter course ID: ";
+            cin >> courseId;
+            cancelRegistration(studentId, courseId);
+            break;
+        case 7: {
+            cout << "Enter student ID: ";
+            cin >> studentId;
+            Student* student = searchStudentById(studentId);
+            if (student != nullptr) {
+                cout << "Student found.\nName: " << student->getName()
+                     << "\nID: " << student->getId() << '\n';
+            } else {
+                cout << "Student not found.\n";
+            }
+            break;
+        }
+        case 8:
+            cout << "Enter course ID: ";
+            cin >> courseId;
+            searchStudentsByCourse(courseId);
+            break;
+        case 9:
+            sortStudentsByName();
+            break;
+        case 10:
+            sortStudentsById();
+            break;
+        case 11:
+            undo();
+            break;
+        case 0:
+            cout << "Program closed.\n";
+            break;
+        default:
+            cout << "Invalid option. Try again.\n";
+        }
+    } while (choice != 0);
+}
+
 // =====================================================
 // MAIN
 // =====================================================
+
 
 int main() {
 
