@@ -287,22 +287,14 @@ public:
     }
 
     registeredCount--;
-
-    // Register next student from waiting queue
-
-    string nextStudent = getNextWaitingStudent();
-
-    if (nextStudent != "") {
-
-        registeredStudentIds[registeredCount] = nextStudent;
-
-        registeredCount++;
-
-    }
   };
 
   void addToWaitingQueue(string studentId);
   string getNextWaitingStudent();
+  bool isStudentRegistered(string studentId);
+  bool isStudentInWaitingList(string studentId);
+
+  
 };
 void Course::addToWaitingQueue(
     string studentId) { // Add a student ID to the waiting queue
@@ -382,25 +374,6 @@ public:
      
   };
 
-  void cancelRegistration(string studentId, string courseId) {
-
-    Course* course = findCourseById(courseId);
-
-    if (course == nullptr) {
-
-        cout << "Course not found!" << endl;
-
-        return;
-
-    }
-
-    course->removeStudent(studentId);
-
-    cout << "Registration cancelled successfully!" << endl;
-
-}
-
-
   void deleteCourse(string courseId) {
 
     Course* course = findCourseById(courseId);
@@ -418,35 +391,39 @@ public:
     cout << "Course deleted successfully!" << endl;
 
 };
-
   void registerStudent(string studentId, string courseId) {
 
     Course* course = findCourseById(courseId);
 
     if (course == nullptr) {
-
         cout << "Course not found!" << endl;
-
         return;
-
     }
 
     // Check if student exists
-
     Student* student = searchStudentById(studentId);
 
     if (student == nullptr) {
-
         cout << "Student not found!" << endl;
-
         return;
+    }
 
+    // Check if student is already registered
+    if (course->isStudentRegistered(studentId)) {
+        cout << "Student is already registered for this course!" << endl;
+        return;
+    }
+
+    // Check if course is full
+    if (course->isFull()) {
+        course->addStudent(studentId);
+        cout << "Course is full, added to waiting list!" << endl;
+        return;
     }
 
     course->addStudent(studentId);
 
     cout << "Student registered successfully!" << endl;
-
 }
   void cancelRegistration(string studentId, string courseId);
 
