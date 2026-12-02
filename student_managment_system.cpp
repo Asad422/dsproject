@@ -52,6 +52,75 @@ public:
   int size();
 };
 
+// Student
+
+Student::Student() : name(""), id("") {}
+
+Student::Student(string name, string id) : name(name), id(id) {}
+
+string Student::getName() { return name; }
+
+string Student::getId() { return id; }
+
+void Student::setName(string name) { this->name = name; }
+
+// LinkedList
+
+template <typename T> LinkedList<T>::LinkedList() : head(nullptr) {}
+
+template <typename T> LinkedList<T>::~LinkedList() {
+  // Free every node
+  while (head != nullptr) {
+    Node *tmp = head;
+    head = head->next;
+    delete tmp;
+  }
+}
+
+template <typename T> void LinkedList<T>::add(T value) {
+  // Append to the tail, O(n)
+  Node *newNode = new Node(value);
+  if (head == nullptr) {
+    head = newNode;
+    return;
+  }
+  Node *cur = head;
+  while (cur->next != nullptr)
+    cur = cur->next;
+  cur->next = newNode;
+}
+
+template <typename T> void LinkedList<T>::remove(string id) {
+  // Remove the first node whose data has this ID, O(n)
+  Node *cur = head;
+  Node *prev = nullptr;
+  while (cur != nullptr) {
+    if (cur->data.getId() == id) {
+      if (prev == nullptr)
+        head = cur->next;
+      else
+        prev->next = cur->next;
+      delete cur;
+      return;
+    }
+    prev = cur;
+    cur = cur->next;
+  }
+}
+
+template <typename T> typename LinkedList<T>::Node *LinkedList<T>::getHead() {
+  return head;
+}
+
+template <typename T> bool LinkedList<T>::isEmpty() { return head == nullptr; }
+
+template <typename T> int LinkedList<T>::size() {
+  int count = 0;
+  for (Node *cur = head; cur != nullptr; cur = cur->next)
+    count++;
+  return count;
+}
+
 // =====================================================
 // PARTICIPANT 3 — DATA STRUCTURES & UNDO
 // =====================================================
@@ -294,6 +363,7 @@ public:
   string getNextWaitingStudent();
   bool isStudentRegistered(string studentId);
   bool isStudentInWaitingList(string studentId);
+  void removeFromWaitingQueue(string studentId);
 
   
 };
@@ -417,6 +487,10 @@ public:
 
     // Check if course is full
     if (course->isFull()) {
+        if (course->isStudentInWaitingList(studentId)) {
+            cout << "Student is already in the waiting list!" << endl;
+            return;
+        }
         course->addStudent(studentId);
         cout << "Course is full, added to waiting list!" << endl;
         return;
@@ -524,6 +598,86 @@ bool Course::isStudentRegistered(string studentId) {
     }
   }
   return false;
+}
+
+// Is the student in the waiting queue? Rotate the queue once: O(n).
+bool Course::isStudentInWaitingList(string studentId) {
+  if (waitingQueue == nullptr) {
+    return false;
+  }
+  bool found = false;
+  int n = waitingQueue->size();
+  for (int i = 0; i < n; i++) {
+    string id = waitingQueue->front();
+    waitingQueue->dequeue();
+    if (id == studentId) {
+      found = true;
+    }
+    waitingQueue->enqueue(id); // put it back, order stays the same
+  }
+  return found;
+}
+
+// Remove a student from the waiting queue, keeping the order of the others. O(n).
+void Course::removeFromWaitingQueue(string studentId) {
+  if (waitingQueue == nullptr) {
+    return;
+  }
+  int n = waitingQueue->size();
+  for (int i = 0; i < n; i++) {
+    string id = waitingQueue->front();
+    waitingQueue->dequeue();
+    if (id != studentId) {
+      waitingQueue->enqueue(id);
+    }
+  }
+}
+
+// =====================================================
+// PARTICIPANT 1 — IMPLEMENTATION
+// =====================================================
+
+StudentManagementSystem::StudentManagementSystem() {}
+
+void StudentManagementSystem::addStudent() {
+  string name, id;
+  cout << "Enter student name: ";
+  getline(cin >> ws, name);
+  cout << "Enter student ID: ";
+  cin >> id;
+
+  if (searchStudentById(id) != nullptr) {
+    cout << "A student with this ID already exists." << endl;
+    return;
+  }
+  students.add(Student(name, id));
+  cout << "Student added successfully." << endl;
+}
+
+// Delete a student and remove them from every course and waiting list.
+// A freed seat goes to the next student in that course's waiting list.
+void StudentManagementSystem::deleteStudent(string studentId) {
+  if (searchStudentById(studentId) == nullptr) {
+    cout << "Student not found." << endl;
+    return;
+  }
+  LinkedList<Course>::Node *current = courses.getHead();
+  while (current != nullptr) {
+    Course &course = current->data;
+    course.removeFromWaitingQueue(studentId);
+    if (course.isStudentRegistered(studentId)) {
+      course.removeStudent(studentId);
+      string nextStudent = course.getNextWaitingStudent();
+      if (!nextStudent.empty()) {
+        course.addStudent(nextStudent);
+        cout << "Student " << nextStudent << " has been registered in "
+             << course.getId() << " from the waiting list." << endl;
+      }
+    }
+    current = current->next;
+  }
+  students.remove(studentId);
+  cout << "Student deleted." << endl;
 }
 
 // =====================================================
