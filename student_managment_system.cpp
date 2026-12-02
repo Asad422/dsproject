@@ -1,5 +1,6 @@
 #include <iostream>
 #include <string>
+#include <limits>
 using namespace std;
 
 // 1 - Шариф
@@ -50,6 +51,75 @@ public:
   bool isEmpty();
   int size();
 };
+
+// Student
+
+Student::Student() : name(""), id("") {}
+
+Student::Student(string name, string id) : name(name), id(id) {}
+
+string Student::getName() { return name; }
+
+string Student::getId() { return id; }
+
+void Student::setName(string name) { this->name = name; }
+
+// LinkedList
+
+template <typename T> LinkedList<T>::LinkedList() : head(nullptr) {}
+
+template <typename T> LinkedList<T>::~LinkedList() {
+  // Free every node
+  while (head != nullptr) {
+    Node *tmp = head;
+    head = head->next;
+    delete tmp;
+  }
+}
+
+template <typename T> void LinkedList<T>::add(T value) {
+  // Append to the tail, O(n)
+  Node *newNode = new Node(value);
+  if (head == nullptr) {
+    head = newNode;
+    return;
+  }
+  Node *cur = head;
+  while (cur->next != nullptr)
+    cur = cur->next;
+  cur->next = newNode;
+}
+
+template <typename T> void LinkedList<T>::remove(string id) {
+  // Remove the first node whose data has this ID, O(n)
+  Node *cur = head;
+  Node *prev = nullptr;
+  while (cur != nullptr) {
+    if (cur->data.getId() == id) {
+      if (prev == nullptr)
+        head = cur->next;
+      else
+        prev->next = cur->next;
+      delete cur;
+      return;
+    }
+    prev = cur;
+    cur = cur->next;
+  }
+}
+
+template <typename T> typename LinkedList<T>::Node *LinkedList<T>::getHead() {
+  return head;
+}
+
+template <typename T> bool LinkedList<T>::isEmpty() { return head == nullptr; }
+
+template <typename T> int LinkedList<T>::size() {
+  int count = 0;
+  for (Node *cur = head; cur != nullptr; cur = cur->next)
+    count++;
+  return count;
+}
 
 // =====================================================
 // PARTICIPANT 3 — DATA STRUCTURES & UNDO
@@ -293,6 +363,7 @@ public:
   string getNextWaitingStudent();
   bool isStudentRegistered(string studentId);
   bool isStudentInWaitingList(string studentId);
+  void removeFromWaitingQueue(string studentId);
 
   
 };
@@ -416,6 +487,10 @@ public:
 
     // Check if course is full
     if (course->isFull()) {
+        if (course->isStudentInWaitingList(studentId)) {
+            cout << "Student is already in the waiting list!" << endl;
+            return;
+        }
         course->addStudent(studentId);
         cout << "Course is full, added to waiting list!" << endl;
         return;
@@ -515,9 +590,280 @@ void StudentManagementSystem::undo() {
   }
 }
 
+// Is the student in this course's registered list? Linear search, O(n).
+bool Course::isStudentRegistered(string studentId) {
+  for (int i = 0; i < registeredCount; i++) {
+    if (registeredStudentIds[i] == studentId) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Is the student in the waiting queue? Rotate the queue once: O(n).
+bool Course::isStudentInWaitingList(string studentId) {
+  if (waitingQueue == nullptr) {
+    return false;
+  }
+  bool found = false;
+  int n = waitingQueue->size();
+  for (int i = 0; i < n; i++) {
+    string id = waitingQueue->front();
+    waitingQueue->dequeue();
+    if (id == studentId) {
+      found = true;
+    }
+    waitingQueue->enqueue(id); // put it back, order stays the same
+  }
+  return found;
+}
+
+// Remove a student from the waiting queue, keeping the order of the others. O(n).
+void Course::removeFromWaitingQueue(string studentId) {
+  if (waitingQueue == nullptr) {
+    return;
+  }
+  int n = waitingQueue->size();
+  for (int i = 0; i < n; i++) {
+    string id = waitingQueue->front();
+    waitingQueue->dequeue();
+    if (id != studentId) {
+      waitingQueue->enqueue(id);
+    }
+  }
+}
+
+// =====================================================
+// PARTICIPANT 1 — IMPLEMENTATION
+// =====================================================
+
+StudentManagementSystem::StudentManagementSystem() {}
+
+void StudentManagementSystem::addStudent() {
+  string name, id;
+  cout << "Enter student name: ";
+  getline(cin >> ws, name);
+  cout << "Enter student ID: ";
+  cin >> id;
+
+  if (searchStudentById(id) != nullptr) {
+    cout << "A student with this ID already exists." << endl;
+    return;
+  }
+  students.add(Student(name, id));
+  cout << "Student added successfully." << endl;
+}
+
+// Delete a student and remove them from every course and waiting list.
+// A freed seat goes to the next student in that course's waiting list.
+void StudentManagementSystem::deleteStudent(string studentId) {
+  if (searchStudentById(studentId) == nullptr) {
+    cout << "Student not found." << endl;
+    return;
+  }
+  LinkedList<Course>::Node *current = courses.getHead();
+  while (current != nullptr) {
+    Course &course = current->data;
+    course.removeFromWaitingQueue(studentId);
+    if (course.isStudentRegistered(studentId)) {
+      course.removeStudent(studentId);
+      string nextStudent = course.getNextWaitingStudent();
+      if (!nextStudent.empty()) {
+        course.addStudent(nextStudent);
+        cout << "Student " << nextStudent << " has been registered in "
+             << course.getId() << " from the waiting list." << endl;
+      }
+    }
+    current = current->next;
+  }
+  students.remove(studentId);
+  cout << "Student deleted." << endl;
+}
+
+// =====================================================
+// PARTICIPANT 4 — SEARCH
+// =====================================================
+
+Student* StudentManagementSystem::searchStudentById(string studentId) {
+    auto* current = students.getHead();
+    while (current != nullptr) {
+        if (current->data.getId() == studentId)
+            return &(current->data);
+        current = current->next;
+    }
+    return nullptr;
+}
+
+void StudentManagementSystem::searchStudentsByCourse(string courseId) {
+    auto* courseNode = courses.getHead();
+    while (courseNode != nullptr && courseNode->data.getId() != courseId)
+        courseNode = courseNode->next;
+
+    if (courseNode == nullptr) {
+        cout << "Course not found.\n";
+        return;
+    }
+
+    cout << "\nStudents registered in " << courseNode->data.getName() << ":\n";
+    bool found = false;
+    auto* studentNode = students.getHead();
+    while (studentNode != nullptr) {
+        if (courseNode->data.isStudentRegistered(studentNode->data.getId())) {
+            cout << "Name: " << studentNode->data.getName()
+                 << " | ID: " << studentNode->data.getId() << '\n';
+            found = true;
+        }
+        studentNode = studentNode->next;
+    }
+    if (!found) cout << "No students are registered in this course.\n";
+}
+
+// =====================================================
+// PARTICIPANT 4 — SORTING
+// =====================================================
+
+void StudentManagementSystem::sortStudentsByName() {
+    if (students.size() < 2) {
+        cout << "There are not enough students to sort.\n";
+        return;
+    }
+
+    for (int i = 0; i < students.size() - 1; i++) {
+        auto* current = students.getHead();
+        while (current != nullptr && current->next != nullptr) {
+            if (current->data.getName() > current->next->data.getName()) {
+                Student temp = current->data;
+                current->data = current->next->data;
+                current->next->data = temp;
+            }
+            current = current->next;
+        }
+    }
+    cout << "Students sorted by name.\n";
+}
+
+void StudentManagementSystem::sortStudentsById() {
+    if (students.size() < 2) {
+        cout << "There are not enough students to sort.\n";
+        return;
+    }
+
+    for (int i = 0; i < students.size() - 1; i++) {
+        auto* current = students.getHead();
+        while (current != nullptr && current->next != nullptr) {
+            if (current->data.getId() > current->next->data.getId()) {
+                Student temp = current->data;
+                current->data = current->next->data;
+                current->next->data = temp;
+            }
+            current = current->next;
+        }
+    }
+    cout << "Students sorted by ID.\n";
+}
+
+// =====================================================
+// PARTICIPANT 4 — MENU
+// =====================================================
+
+void StudentManagementSystem::displayMenu() {
+    int choice = -1;
+
+    do {
+        cout << "\n STUDENT MANAGEMENT SYSTEM \n";
+        cout << "1. Add student\n";
+        cout << "2. Delete student\n";
+        cout << "3. Add course\n";
+        cout << "4. Delete course\n";
+        cout << "5. Register student in course\n";
+        cout << "6. Cancel registration\n";
+        cout << "7. Search student by ID\n";
+        cout << "8. Show students by course\n";
+        cout << "9. Sort students by name\n";
+        cout << "10. Sort students by ID\n";
+        cout << "11. Undo last cancellation\n";
+        cout << "0. Exit\n";
+        cout << "Choose an option: ";
+
+        if (!(cin >> choice)) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Please enter a valid number.\n";
+            choice = -1; // failed read sets choice to 0, which would exit
+            continue;
+        }
+
+        string studentId, courseId;
+        switch (choice) {
+        case 1:
+            addStudent();
+            break;
+        case 2:
+            cout << "Enter student ID: ";
+            cin >> studentId;
+            deleteStudent(studentId);
+            break;
+        case 3:
+            addCourse();
+            break;
+        case 4:
+            cout << "Enter course ID: ";
+            cin >> courseId;
+            deleteCourse(courseId);
+            break;
+        case 5:
+            cout << "Enter student ID: ";
+            cin >> studentId;
+            cout << "Enter course ID: ";
+            cin >> courseId;
+            registerStudent(studentId, courseId);
+            break;
+        case 6:
+            cout << "Enter student ID: ";
+            cin >> studentId;
+            cout << "Enter course ID: ";
+            cin >> courseId;
+            cancelRegistration(studentId, courseId);
+            break;
+        case 7: {
+            cout << "Enter student ID: ";
+            cin >> studentId;
+            Student* student = searchStudentById(studentId);
+            if (student != nullptr) {
+                cout << "Student found.\nName: " << student->getName()
+                     << "\nID: " << student->getId() << '\n';
+            } else {
+                cout << "Student not found.\n";
+            }
+            break;
+        }
+        case 8:
+            cout << "Enter course ID: ";
+            cin >> courseId;
+            searchStudentsByCourse(courseId);
+            break;
+        case 9:
+            sortStudentsByName();
+            break;
+        case 10:
+            sortStudentsById();
+            break;
+        case 11:
+            undo();
+            break;
+        case 0:
+            cout << "Program closed.\n";
+            break;
+        default:
+            cout << "Invalid option. Try again.\n";
+        }
+    } while (choice != 0);
+}
+
 // =====================================================
 // MAIN
 // =====================================================
+
 
 int main() {
 
